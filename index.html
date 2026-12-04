@@ -2,2317 +2,628 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meu Planejador Financeiro — Simples e Claro</title>
-
-  <style>
-    /* ==========================================================================
-       1. VARIÁVEIS DE CORES E ACESSIBILIDADE
-       ========================================================================== */
-    :root {
-      /* Tamanho base da fonte (ajustado automaticamente pelas configurações) */
-      --base-font-size: 18px;
-
-      /* Paleta acolhedora, serena e de alta legibilidade */
-      --bg-page: #F6F8F7;
-      --bg-card: #FFFFFF;
-      --bg-subtle: #EDF2F0;
-      --bg-input: #FFFFFF;
-
-      --text-primary: #1A202C;
-      --text-title: #1E3A5F;
-      --text-secondary: #3D4A5C;
-      --text-muted: #5A6778;
-
-      --primary: #0F5C4C;        /* Verde-esmeralda escuro (confiança e tranquilidade) */
-      --primary-hover: #0B463A;
-      --primary-light: #E6F3EF;
-
-      --accent-blue: #1E3A5F;
-      --accent-blue-bg: #EBF2FA;
-
-      --danger: #B91C1C;
-      --danger-bg: #FEF2F2;
-
-      --border-color: #CBD5E0;
-      --border-focus: #0F5C4C;
-      --shadow-card: 0 4px 16px rgba(15, 45, 38, 0.06);
-
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-    }
-
-    /* Modo Alto Contraste para máxima nitidez visual */
-    body.high-contrast {
-      --bg-page: #FFFFFF;
-      --bg-card: #FFFFFF;
-      --bg-subtle: #F2F2F2;
-      --bg-input: #FFFFFF;
-
-      --text-primary: #000000;
-      --text-title: #000000;
-      --text-secondary: #000000;
-      --text-muted: #1A1A1A;
-
-      --primary: #004D3C;
-      --primary-hover: #003328;
-      --primary-light: #D9F2EC;
-
-      --accent-blue: #00264D;
-      --accent-blue-bg: #E6F0FF;
-
-      --danger: #990000;
-      --danger-bg: #FFE6E6;
-
-      --border-color: #000000;
-      --border-focus: #000000;
-      --shadow-card: none;
-    }
-
-    /* ==========================================================================
-       2. RESET E TIPOGRAFIA FLUIDA (ZERO ESTOURO HORIZONTAL)
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      font-size: var(--base-font-size);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.5;
-      overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding-bottom: 3.5rem;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 1.1rem;
-    }
-
-    /* ==========================================================================
-       3. CABEÇALHO E NAVEGAÇÃO ACESSÍVEL
-       ========================================================================== */
-    header {
-      background-color: var(--bg-card);
-      border-bottom: 2px solid var(--border-color);
-      padding: 1.15rem 0 1rem 0;
-      margin-bottom: 1.25rem;
-    }
-
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand-icon {
-      width: 2.85rem;
-      height: 2.85rem;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border-radius: var(--radius-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text-title);
-      line-height: 1.2;
-    }
-
-    .brand-subtitle {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    /* Barra de status (Salvamento automático + Botão rápido de letra) */
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .autosave-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      background-color: var(--primary-light);
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
-      border-radius: 999px;
-      padding: 0.35rem 0.8rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .quick-font-btn {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      color: var(--text-primary);
-      padding: 0.55rem 0.95rem;
-      min-height: 48px;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      transition: all 0.15s ease;
-    }
-
-    .quick-font-btn:hover,
-    .quick-font-btn:focus-visible {
-      border-color: var(--primary);
-      background-color: var(--primary-light);
-    }
-
-    /* Barra de Abas Principais (4 abas no desktop, 2x2 no tablet, 1 ou 2 colunas no celular) */
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.65rem;
-    }
-
-    .tab-btn {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      color: var(--text-primary);
-      border-radius: var(--radius-md);
-      padding: 0.8rem 0.65rem;
-      min-height: 54px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn svg {
-      width: 1.45rem;
-      height: 1.45rem;
-      stroke-width: 2.2;
-      flex-shrink: 0;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .tab-btn.active {
-      background-color: var(--primary);
-      border-color: var(--primary);
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(15, 92, 76, 0.25);
-    }
-
-    /* ==========================================================================
-       4. CARDS, FORMULÁRIOS E BOTÕES (ÁREA DE TOQUE >= 48PX)
-       ========================================================================== */
-    .tab-panel {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow-card);
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text-title);
-      margin-bottom: 0.35rem;
-    }
-
-    .section-desc {
-      font-size: 1rem;
-      color: var(--text-secondary);
-      margin-bottom: 1.35rem;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      min-width: 0;
-    }
-
-    .form-group.full-width {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .helper-text {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select {
-      width: 100%;
-      min-height: 52px;
-      padding: 0.75rem 0.95rem;
-      font-family: inherit;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      background-color: var(--bg-input);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--primary-light);
-    }
-
-    .input-combo {
-      display: flex;
-      gap: 0.5rem;
-      width: 100%;
-    }
-
-    .input-combo input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .input-combo select {
-      width: auto;
-      min-width: 7.5rem;
-      background-color: var(--bg-subtle);
-      cursor: pointer;
-    }
-
-    /* Botões de atalho para Tipos de Investimento */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.65rem;
-      margin-top: 0.25rem;
-    }
-
-    .preset-btn {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 0.75rem 0.8rem;
-      min-height: 54px;
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--text-primary);
-      transition: all 0.15s ease;
-    }
-
-    .preset-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .preset-btn.selected {
-      background-color: var(--primary-light);
-      border-color: var(--primary);
-    }
-
-    .preset-name {
-      display: block;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .preset-rate {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--primary);
-      font-weight: 700;
-      margin-top: 0.15rem;
-    }
-
-    /* Botões de Ação */
-    .btn-primary {
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border: 2px solid var(--primary);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1.35rem;
-      min-height: 54px;
-      font-family: inherit;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      width: 100%;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-blue {
-      background-color: var(--accent-blue);
-      color: #FFFFFF;
-      border: 2px solid var(--accent-blue);
-      border-radius: var(--radius-md);
-      padding: 0.85rem 1.35rem;
-      min-height: 54px;
-      font-family: inherit;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      width: 100%;
-      transition: opacity 0.15s ease;
-    }
-
-    .btn-blue:hover {
-      opacity: 0.92;
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-subtle);
-      color: var(--text-primary);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 0.7rem 1.1rem;
-      min-height: 48px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--primary);
-    }
-
-    /* ==========================================================================
-       5. CAIXAS DE RESULTADOS
-       ========================================================================== */
-    .result-highlight {
-      background-color: var(--primary-light);
-      border: 2px solid var(--primary);
-      border-radius: var(--radius-lg);
-      padding: 1.4rem;
-      margin-top: 1.5rem;
-    }
-
-    .result-main-label {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .result-main-value {
-      font-size: 2.1rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin: 0.25rem 0 1rem 0;
-      word-break: break-word;
-    }
-
-    .result-breakdown {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      padding-top: 1rem;
-      border-top: 2px solid rgba(15, 92, 76, 0.2);
-    }
-
-    .breakdown-box {
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-    }
-
-    .breakdown-label {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .breakdown-value {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-top: 0.2rem;
-    }
-
-    .breakdown-value.profit {
-      color: var(--primary);
-    }
-
-    /* Barra visual de comparação */
-    .visual-bar-wrapper {
-      margin-top: 1.25rem;
-    }
-
-    .visual-bar-track {
-      height: 1.35rem;
-      width: 100%;
-      background-color: #CBD5E0;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      border: 1px solid var(--border-color);
-    }
-
-    .visual-bar-invested {
-      background-color: #1E3A5F;
-      height: 100%;
-      transition: width 0.3s ease;
-    }
-
-    .visual-bar-interest {
-      background-color: var(--primary);
-      height: 100%;
-      transition: width 0.3s ease;
-    }
-
-    .visual-bar-legend {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-top: 0.55rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .legend-dot {
-      display: inline-block;
-      width: 0.85rem;
-      height: 0.85rem;
-      border-radius: 50%;
-      margin-right: 0.35rem;
-      vertical-align: middle;
-    }
-
-    .goal-options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      margin-top: 1.25rem;
-    }
-
-    .goal-option-card {
-      background-color: var(--bg-card);
-      border: 2px solid var(--primary);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-    }
-
-    .goal-badge {
-      display: inline-block;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.6rem;
-    }
-
-    /* ==========================================================================
-       6. MINHA CARTEIRA, EDIÇÃO E GRÁFICO DE PIZZA
-       ========================================================================== */
-    .portfolio-summary-banner {
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border-radius: var(--radius-lg);
-      padding: 1.4rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .portfolio-total-label {
-      font-size: 1rem;
-      font-weight: 600;
-      opacity: 0.95;
-    }
-
-    .portfolio-total-value {
-      font-size: 2.15rem;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    /* Banner de atalho para Backup na Carteira */
-    .backup-shortcut-banner {
-      background-color: var(--accent-blue-bg);
-      border: 2px solid var(--accent-blue);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.2rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .backup-shortcut-text {
-      font-size: 0.95rem;
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .portfolio-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-top: 1rem;
-    }
-
-    .asset-item {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .asset-item.editing {
-      border-color: var(--accent-blue);
-      background-color: var(--accent-blue-bg);
-    }
-
-    .asset-info {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      min-width: 0;
-    }
-
-    .asset-color-dot {
-      width: 1.25rem;
-      height: 1.25rem;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 2px solid rgba(0, 0, 0, 0.15);
-    }
-
-    .asset-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .asset-category {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    .asset-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.65rem;
-      margin-left: auto;
-    }
-
-    .asset-amount {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-right: 0.35rem;
-    }
-
-    .btn-edit {
-      background-color: var(--bg-card);
-      color: var(--accent-blue);
-      border: 2px solid var(--accent-blue);
-      border-radius: var(--radius-sm);
-      padding: 0.5rem 0.85rem;
-      min-height: 48px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-edit:hover {
-      background-color: var(--accent-blue);
-      color: #FFFFFF;
-    }
-
-    .btn-remove {
-      background-color: var(--danger-bg);
-      color: var(--danger);
-      border: 2px solid var(--danger);
-      border-radius: var(--radius-sm);
-      padding: 0.5rem 0.85rem;
-      min-height: 48px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-remove:hover {
-      background-color: var(--danger);
-      color: #FFFFFF;
-    }
-
-    /* Gráfico de Pizza Responsivo */
-    .chart-layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      align-items: center;
-      gap: 2rem;
-      margin-top: 1rem;
-    }
-
-    .pie-wrapper {
-      width: 100%;
-      max-width: 270px;
-      aspect-ratio: 1 / 1;
-      margin: 0 auto;
-    }
-
-    .pie-wrapper svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .pie-legend {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-    }
-
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem 0.95rem;
-      background-color: var(--bg-subtle);
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      gap: 0.5rem;
-    }
-
-    .legend-left {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .legend-right {
-      text-align: right;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .legend-pct {
-      display: inline-block;
-      background-color: var(--bg-card);
-      border: 1.5px solid var(--border-color);
-      padding: 0.12rem 0.5rem;
-      border-radius: 6px;
-      margin-left: 0.35rem;
-      font-size: 0.85rem;
-    }
-
-    /* ==========================================================================
-       7. CONFIGURAÇÕES, BACKUP (EXPORTAR / IMPORTAR) E MODAL DE CONFIRMAÇÃO
-       ========================================================================== */
-    .font-size-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-      margin-top: 0.75rem;
-    }
-
-    .size-card-btn {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 1.1rem;
-      min-height: 76px;
-      text-align: center;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--text-primary);
-      transition: all 0.15s ease;
-    }
-
-    .size-card-btn.active {
-      background-color: var(--primary-light);
-      border-color: var(--primary);
-    }
-
-    .backup-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.1rem;
-      margin-top: 1rem;
-    }
-
-    .backup-box {
-      background-color: var(--bg-subtle);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .backup-box-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text-title);
-    }
-
-    .backup-box-desc {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-    }
-
-    .preview-box {
-      background-color: var(--bg-subtle);
-      border: 2px dashed var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      margin-top: 1.25rem;
-    }
-
-    /* Modal acessível (substitui confirm() nativo) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 2000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      max-width: 460px;
-      width: 100%;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-top: 1.35rem;
-    }
-
-    /* Notificação suave (Toast) */
-    .toast-message {
-      position: fixed;
-      bottom: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(140%);
-      background-color: #1A202C;
-      color: #FFFFFF;
-      padding: 0.95rem 1.4rem;
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 1rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      z-index: 2500;
-      transition: transform 0.25s ease;
-      max-width: 92vw;
-      text-align: center;
-    }
-
-    .toast-message.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ==========================================================================
-       8. BREAKPOINTS RESPONSIVOS (TABLET <= 768PX E CELULAR <= 480PX)
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .nav-tabs {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .form-grid,
-      .result-breakdown,
-      .goal-options,
-      .backup-grid,
-      .font-size-options {
-        grid-template-columns: 1fr;
-      }
-
-      .preset-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .chart-layout {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-      }
-
-      .card {
-        padding: 1.2rem;
-      }
-
-      .result-main-value,
-      .portfolio-total-value {
-        font-size: 1.85rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .container {
-        padding: 0 0.85rem;
-      }
-
-      .header-top {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .header-controls {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .preset-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .input-combo {
-        flex-direction: column;
-      }
-
-      .input-combo select {
-        width: 100%;
-      }
-
-      .asset-item {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .asset-actions {
-        width: 100%;
-        margin-left: 0;
-        justify-content: space-between;
-        padding-top: 0.65rem;
-        border-top: 1px solid var(--border-color);
-      }
-
-      .modal-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Meu Planejador Financeiro</title>
+  <meta name="description" content="Calculadora, simulador de investimentos e carteira — simples e com letras grandes." />
+  <meta name="theme-color" content="#0F5C4C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Planejador" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- CABEÇALHO E NAVEGAÇÃO PRINCIPAL -->
-  <header>
-    <div class="container">
-      <div class="header-top">
-        <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="1" x2="12" y2="23"></line>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
-          </div>
-          <div>
-            <h1 class="brand-title">Meu Planejador Financeiro</h1>
-            <p class="brand-subtitle">Simples, claro e feito para você</p>
-          </div>
-        </div>
-
-        <div class="header-controls">
-          <span class="autosave-badge" id="autosaveBadge" title="Seus dados ficam guardados automaticamente neste aparelho">
-            ✓ Salvo neste aparelho
-          </span>
-
-          <button type="button" class="quick-font-btn" id="quickFontCycleBtn" title="Mudar tamanho da letra">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polyline points="4 7 4 4 20 4 20 7"></polyline>
-              <line x1="9" y1="20" x2="15" y2="20"></line>
-              <line x1="12" y1="4" x2="12" y2="20"></line>
-            </svg>
-            <span id="quickFontLabel">Letra: Grande</span>
-          </button>
+  <!-- ===================== TOPO ===================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" />
+        <div>
+          <h1 class="brand-title" id="brandTitle">Meu Planejador Financeiro</h1>
+          <p class="brand-subtitle" id="brandSubtitle">Calculadora, simulador e carteira</p>
         </div>
       </div>
-
-      <!-- 4 Abas Grandes e Claras -->
-      <nav class="nav-tabs" aria-label="Menu principal">
-        <button type="button" class="tab-btn active" data-tab="simular">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-            <polyline points="16 7 22 7 22 13"></polyline>
-          </svg>
-          <span>Simular Investimento</span>
-        </button>
-
-        <button type="button" class="tab-btn" data-tab="meta">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="6"></circle>
-            <circle cx="12" cy="12" r="2"></circle>
-          </svg>
-          <span>Meta de Valor</span>
-        </button>
-
-        <button type="button" class="tab-btn" data-tab="carteira">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
-            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
-          </svg>
-          <span>Minha Carteira</span>
-        </button>
-
-        <button type="button" class="tab-btn" data-tab="config">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span>Configurações</span>
-        </button>
-      </nav>
+      <button type="button" class="icon-btn" id="quickFontCycleBtn" aria-label="Mudar tamanho da letra">
+        <span style="font-size:0.85em">A</span><span style="font-size:1.2em">A</span>
+      </button>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- ======================================================================
-         ABA 1: SIMULAR INVESTIMENTO
-         ====================================================================== -->
-    <section id="tab-simular" class="tab-panel active" aria-labelledby="title-simular">
-      <div class="card">
-        <h2 id="title-simular" class="section-title">Quanto meu dinheiro vai render?</h2>
-        <p class="section-desc">Preencha os valores abaixo para ver quanto você terá acumulado ao final do período.</p>
+    <!-- ===================== CALCULADORA ===================== -->
+    <section id="tab-calc" class="tab-panel" aria-label="Calculadora">
+      <div class="segmented" data-group="calc">
+        <button type="button" class="seg-btn active" data-sub="calc-basic">Calculadora</button>
+        <button type="button" class="seg-btn" data-sub="calc-pct">Porcentagem</button>
+      </div>
 
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="simInitial">1. Valor Inicial (quanto já tem hoje)</label>
-            <input type="text" id="simInitial" class="currency-input" value="R$ 5.000,00" inputmode="numeric" />
-            <span class="helper-text">Se for começar do zero, deixe R$ 0,00.</span>
+      <div id="calc-basic" class="sub-panel active">
+        <div class="calc-wrap">
+          <div class="calc-display" aria-live="polite">
+            <div class="calc-expr" id="calcExpr"></div>
+            <div class="calc-value" id="calcValue">0</div>
           </div>
 
-          <div class="form-group">
-            <label for="simMonthly">2. Depósito por Mês (quanto vai guardar)</label>
-            <input type="text" id="simMonthly" class="currency-input" value="R$ 500,00" inputmode="numeric" />
-            <span class="helper-text">Valor que você pretende guardar todo mês.</span>
+          <div class="calc-keys" id="calcKeys">
+            <button type="button" class="key fn clear" data-k="C" aria-label="Limpar">C</button>
+            <button type="button" class="key fn" data-k="back" aria-label="Apagar último número">⌫</button>
+            <button type="button" class="key fn" data-k="%" aria-label="Porcentagem">%</button>
+            <button type="button" class="key op" data-k="/" aria-label="Dividir">÷</button>
+
+            <button type="button" class="key" data-k="7">7</button>
+            <button type="button" class="key" data-k="8">8</button>
+            <button type="button" class="key" data-k="9">9</button>
+            <button type="button" class="key op" data-k="*" aria-label="Multiplicar">×</button>
+
+            <button type="button" class="key" data-k="4">4</button>
+            <button type="button" class="key" data-k="5">5</button>
+            <button type="button" class="key" data-k="6">6</button>
+            <button type="button" class="key op" data-k="-" aria-label="Menos">−</button>
+
+            <button type="button" class="key" data-k="1">1</button>
+            <button type="button" class="key" data-k="2">2</button>
+            <button type="button" class="key" data-k="3">3</button>
+            <button type="button" class="key op" data-k="+" aria-label="Mais">+</button>
+
+            <button type="button" class="key fn" data-k="neg" aria-label="Trocar sinal">±</button>
+            <button type="button" class="key" data-k="0">0</button>
+            <button type="button" class="key" data-k="," aria-label="Vírgula">,</button>
+            <button type="button" class="key eq" data-k="=" aria-label="Igual">=</button>
           </div>
 
-          <div class="form-group">
-            <label for="simTime">3. Por quanto tempo?</label>
-            <div class="input-combo">
-              <input type="number" id="simTime" value="5" min="1" max="600" inputmode="numeric" />
-              <select id="simTimeUnit" aria-label="Unidade de tempo">
-                <option value="years" selected>Anos</option>
-                <option value="months">Meses</option>
-              </select>
+          <div class="calc-actions">
+            <button type="button" class="btn btn-secondary" id="calcCopyBtn">Copiar</button>
+            <button type="button" class="btn btn-secondary" id="calcShareBtn">Compartilhar</button>
+          </div>
+
+          <div class="card" style="margin-top:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <h2 class="section-title" style="margin:0;">Histórico</h2>
+              <button type="button" class="btn btn-secondary btn-small" id="calcClearHistoryBtn">Limpar</button>
             </div>
-          </div>
-
-          <div class="form-group">
-            <label for="simRate">4. Taxa de Juros (%)</label>
-            <div class="input-combo">
-              <input type="text" id="simRate" value="10,50" inputmode="decimal" />
-              <select id="simRateUnit" aria-label="Período da taxa de juros">
-                <option value="yearly" selected>% ao ano</option>
-                <option value="monthly">% ao mês</option>
-              </select>
-            </div>
-            <span class="helper-text" id="simRateConverted">Equivale a cerca de 0,84% ao mês</span>
-          </div>
-
-          <!-- Atalhos de Tipo de Investimento -->
-          <div class="form-group full-width">
-            <label>Ou toque em um tipo de investimento pronto (preenche a taxa acima):</label>
-            <div class="preset-grid" id="simPresets">
-              <button type="button" class="preset-btn" data-rate="6.17">
-                <span class="preset-name">Poupança</span>
-                <span class="preset-rate">~ 6,17% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn selected" data-rate="10.50">
-                <span class="preset-name">Tesouro Selic / CDB</span>
-                <span class="preset-rate">~ 10,50% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn" data-rate="9.50">
-                <span class="preset-name">LCI / LCA (Isento IR)</span>
-                <span class="preset-rate">~ 9,50% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn" data-rate="11.00">
-                <span class="preset-name">Fundos Imobiliários</span>
-                <span class="preset-rate">~ 11,00% ao ano</span>
-              </button>
-            </div>
+            <div class="history-list" id="calcHistory"></div>
           </div>
         </div>
+      </div>
 
-        <!-- Resultado da Simulação -->
-        <div class="result-highlight" aria-live="polite">
-          <div class="result-main-label">Valor Total Final Estimado</div>
-          <div class="result-main-value" id="simResultTotal">R$ 0,00</div>
-
-          <div class="result-breakdown">
-            <div class="breakdown-box">
-              <div class="breakdown-label">Total que saiu do seu bolso</div>
-              <div class="breakdown-value" id="simResultInvested">R$ 0,00</div>
+      <div id="calc-pct" class="sub-panel">
+        <div class="card">
+          <h2 class="section-title">Quanto é a porcentagem de um valor?</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pctA1">Porcentagem (%)</label>
+              <input type="text" id="pctA1" inputmode="decimal" value="10" />
             </div>
-            <div class="breakdown-box">
-              <div class="breakdown-label">Total ganho só com Juros</div>
-              <div class="breakdown-value profit" id="simResultInterest">+ R$ 0,00</div>
+            <div class="form-group">
+              <label for="pctA2">Do valor</label>
+              <input type="text" id="pctA2" class="currency-input" inputmode="numeric" value="R$ 1.000,00" />
+            </div>
+          </div>
+          <div class="pct-result" id="pctAResult"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Aumento ou desconto</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pctB1">Valor</label>
+              <input type="text" id="pctB1" class="currency-input" inputmode="numeric" value="R$ 200,00" />
+            </div>
+            <div class="form-group">
+              <label for="pctB2">Porcentagem (%)</label>
+              <input type="text" id="pctB2" inputmode="decimal" value="15" />
+            </div>
+          </div>
+          <div class="pct-result" id="pctBResult"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Quanto subiu ou desceu?</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pctC1">Valor antes</label>
+              <input type="text" id="pctC1" class="currency-input" inputmode="numeric" value="R$ 100,00" />
+            </div>
+            <div class="form-group">
+              <label for="pctC2">Valor depois</label>
+              <input type="text" id="pctC2" class="currency-input" inputmode="numeric" value="R$ 125,00" />
+            </div>
+          </div>
+          <div class="pct-result" id="pctCResult"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Dividir um valor</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="pctD1">Valor total</label>
+              <input type="text" id="pctD1" class="currency-input" inputmode="numeric" value="R$ 300,00" />
+            </div>
+            <div class="form-group">
+              <label for="pctD2">Dividir em quantas partes?</label>
+              <input type="number" id="pctD2" inputmode="numeric" value="3" min="1" />
+            </div>
+          </div>
+          <div class="pct-result" id="pctDResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SIMULADOR ===================== -->
+    <section id="tab-sim" class="tab-panel" aria-label="Simulador">
+      <div class="segmented" data-group="sim">
+        <button type="button" class="seg-btn active" data-sub="sim-rende">Quanto rende</button>
+        <button type="button" class="seg-btn" data-sub="sim-meta">Minha meta</button>
+        <button type="button" class="seg-btn" data-sub="sim-compare">Comparar</button>
+      </div>
+
+      <!-- Quanto rende -->
+      <div id="sim-rende" class="sub-panel active">
+        <div class="card">
+          <h2 class="section-title">Quanto meu dinheiro vai render?</h2>
+          <p class="section-desc">Preencha os valores e veja o resultado na hora.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="simInitial">Valor inicial (quanto já tem)</label>
+              <input type="text" id="simInitial" class="currency-input" inputmode="numeric" />
+            </div>
+
+            <div class="form-group">
+              <label for="simMonthly">Depósito por mês</label>
+              <input type="text" id="simMonthly" class="currency-input" inputmode="numeric" />
+            </div>
+
+            <div class="form-group">
+              <label for="simTime">Por quanto tempo?</label>
+              <div class="input-combo">
+                <input type="number" id="simTime" min="1" max="600" inputmode="numeric" />
+                <select id="simTimeUnit" aria-label="Unidade de tempo">
+                  <option value="years">Anos</option>
+                  <option value="months">Meses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="simRate">Taxa de juros (%)</label>
+              <div class="input-combo">
+                <input type="text" id="simRate" inputmode="decimal" />
+                <select id="simRateUnit" aria-label="Período da taxa">
+                  <option value="yearly">% ao ano</option>
+                  <option value="monthly">% ao mês</option>
+                </select>
+              </div>
+              <span class="helper-text" id="simRateConverted"></span>
+            </div>
+
+            <div class="form-group full-width">
+              <span class="label">Tipo de investimento</span>
+              <div class="preset-grid" id="simPresets"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="check-row">
+                <input type="checkbox" id="simIR" />
+                <span>Descontar Imposto de Renda<small>Tabela regressiva (15% a 22,5%)</small></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="check-row">
+                <input type="checkbox" id="simInfl" />
+                <span>Descontar a inflação<small>Mostra o valor em dinheiro de hoje</small></span>
+              </label>
+              <div class="input-combo hidden" id="simInflBox">
+                <input type="text" id="simInflRate" inputmode="decimal" aria-label="Inflação ao ano (%)" />
+                <select disabled aria-hidden="true"><option>% ao ano</option></select>
+              </div>
             </div>
           </div>
 
-          <div class="visual-bar-wrapper">
+          <div class="result-highlight" aria-live="polite">
+            <div class="result-main-label" id="simResultLabel">Valor final estimado</div>
+            <div class="result-main-value" id="simResultTotal">R$ 0,00</div>
+
+            <div class="result-breakdown">
+              <div class="breakdown-box">
+                <div class="breakdown-label">Saiu do seu bolso</div>
+                <div class="breakdown-value" id="simResultInvested">R$ 0,00</div>
+              </div>
+              <div class="breakdown-box">
+                <div class="breakdown-label">Ganho com juros</div>
+                <div class="breakdown-value profit" id="simResultInterest">R$ 0,00</div>
+              </div>
+              <div class="breakdown-box hidden" id="simTaxBox">
+                <div class="breakdown-label" id="simTaxLabel">Imposto de Renda</div>
+                <div class="breakdown-value loss" id="simResultTax">R$ 0,00</div>
+              </div>
+              <div class="breakdown-box hidden" id="simRealBox">
+                <div class="breakdown-label">Em dinheiro de hoje</div>
+                <div class="breakdown-value gold" id="simResultReal">R$ 0,00</div>
+              </div>
+            </div>
+
             <div class="visual-bar-track">
-              <div class="visual-bar-invested" id="simBarInvested" style="width: 60%;"></div>
-              <div class="visual-bar-interest" id="simBarInterest" style="width: 40%;"></div>
+              <div class="visual-bar-invested" id="simBarInvested"></div>
+              <div class="visual-bar-interest" id="simBarInterest"></div>
             </div>
             <div class="visual-bar-legend">
-              <span><span class="legend-dot" style="background:#1E3A5F;"></span>Seu dinheiro guardado (<span id="simPctInvested">60%</span>)</span>
-              <span><span class="legend-dot" style="background:var(--primary);"></span>Rendimento dos juros (<span id="simPctInterest">40%</span>)</span>
+              <span><span class="legend-dot dot-invested"></span>Seu dinheiro (<span id="simPctInvested">0%</span>)</span>
+              <span><span class="legend-dot dot-interest"></span>Juros (<span id="simPctInterest">0%</span>)</span>
+            </div>
+
+            <div class="info-line" id="simIncomeLine"></div>
+          </div>
+
+          <div class="chart-box" id="simChart" aria-label="Gráfico da evolução do dinheiro"></div>
+
+          <details class="table-details">
+            <summary>Ver tabela mês a mês / ano a ano</summary>
+            <div class="table-wrap" id="simTable"></div>
+          </details>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="simShareBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+              Compartilhar
+            </button>
+            <button type="button" class="btn btn-secondary" id="simPrintBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minha meta -->
+      <div id="sim-meta" class="sub-panel">
+        <div class="card">
+          <h2 class="section-title">Quanto preciso guardar para chegar lá?</h2>
+          <p class="section-desc">Informe quanto quer juntar e em quanto tempo.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="goalTarget">Quanto quero juntar</label>
+              <input type="text" id="goalTarget" class="currency-input" inputmode="numeric" />
+            </div>
+
+            <div class="form-group">
+              <label for="goalInitial">Quanto já tenho hoje</label>
+              <input type="text" id="goalInitial" class="currency-input" inputmode="numeric" />
+            </div>
+
+            <div class="form-group">
+              <label for="goalTime">Em quanto tempo?</label>
+              <div class="input-combo">
+                <input type="number" id="goalTime" min="1" max="600" inputmode="numeric" />
+                <select id="goalTimeUnit" aria-label="Unidade de tempo da meta">
+                  <option value="years">Anos</option>
+                  <option value="months">Meses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="goalRate">Taxa de juros (%)</label>
+              <div class="input-combo">
+                <input type="text" id="goalRate" inputmode="decimal" />
+                <select id="goalRateUnit" aria-label="Período da taxa da meta">
+                  <option value="yearly">% ao ano</option>
+                  <option value="monthly">% ao mês</option>
+                </select>
+              </div>
+              <span class="helper-text" id="goalRateConverted"></span>
+            </div>
+
+            <div class="form-group full-width">
+              <span class="label">Tipo de investimento</span>
+              <div class="preset-grid" id="goalPresets"></div>
             </div>
           </div>
+
+          <div class="result-highlight" aria-live="polite">
+            <div class="result-main-label">Para chegar em <span id="goalTargetDisplay"></span> em <span id="goalTimeDisplay"></span>:</div>
+
+            <div class="goal-options">
+              <div class="goal-option-card">
+                <span class="goal-badge">Guardando todo mês</span>
+                <div class="result-main-value" style="margin-bottom:0.25rem;" id="goalMonthlyResult">R$ 0,00</div>
+                <p class="helper-text" id="goalMonthlyNote"></p>
+              </div>
+
+              <div class="goal-option-card">
+                <span class="goal-badge blue">Depósito único hoje</span>
+                <div class="result-main-value" style="margin-bottom:0.25rem;" id="goalLumpSumResult">R$ 0,00</div>
+                <p class="helper-text" id="goalLumpSumNote"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="goalShareBtn">Compartilhar</button>
+            <button type="button" class="btn btn-secondary" id="goalToSimBtn">Simular guardando esse valor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparar -->
+      <div id="sim-compare" class="sub-panel">
+        <div class="card">
+          <h2 class="section-title">Qual investimento rende mais?</h2>
+          <p class="section-desc">Compara os tipos de investimento com os mesmos valores. Já desconta o Imposto de Renda quando tem.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cmpInitial">Valor inicial</label>
+              <input type="text" id="cmpInitial" class="currency-input" inputmode="numeric" />
+            </div>
+            <div class="form-group">
+              <label for="cmpMonthly">Depósito por mês</label>
+              <input type="text" id="cmpMonthly" class="currency-input" inputmode="numeric" />
+            </div>
+            <div class="form-group full-width">
+              <label for="cmpTime">Por quanto tempo?</label>
+              <div class="input-combo">
+                <input type="number" id="cmpTime" min="1" max="600" inputmode="numeric" />
+                <select id="cmpTimeUnit" aria-label="Unidade de tempo da comparação">
+                  <option value="years">Anos</option>
+                  <option value="months">Meses</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-list" id="compareList"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="cmpShareBtn">Compartilhar</button>
+          </div>
+          <p class="helper-text" style="margin-top:0.75rem;">As taxas podem ser ajustadas em Ajustes → Taxas dos investimentos.</p>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         ABA 2: META DE VALOR
-         ====================================================================== -->
-    <section id="tab-meta" class="tab-panel" aria-labelledby="title-meta">
-      <div class="card">
-        <h2 id="title-meta" class="section-title">Quanto preciso investir para alcançar meu objetivo?</h2>
-        <p class="section-desc">Informe quanto deseja juntar e descubra quanto guardar por mês ou de uma só vez.</p>
+    <!-- ===================== CARTEIRA ===================== -->
+    <section id="tab-cart" class="tab-panel" aria-label="Minha carteira">
+      <div class="portfolio-summary-banner">
+        <div class="portfolio-total-label">Total na carteira</div>
+        <div class="portfolio-total-value" id="portfolioTotalValue">R$ 0,00</div>
+        <div class="portfolio-stats">
+          <div class="portfolio-stat"><span>Rende por mês (aprox.)</span><strong id="portfolioMonthly">—</strong></div>
+          <div class="portfolio-stat"><span>Investimentos</span><strong id="portfolioCount">0</strong></div>
+        </div>
+      </div>
 
-        <div class="form-grid">
+      <div class="quick-actions">
+        <button type="button" class="quick-action main" id="openAddAssetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar
+        </button>
+        <button type="button" class="quick-action" id="cartShareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+          Compartilhar
+        </button>
+        <button type="button" class="quick-action" id="cartCsvBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          Planilha
+        </button>
+        <button type="button" class="quick-action" id="cartPrintBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          PDF
+        </button>
+      </div>
+
+      <div class="card hidden" id="assetFormCard">
+        <h2 class="section-title" id="assetFormTitle">Adicionar investimento</h2>
+        <form id="addAssetForm" class="form-grid" novalidate>
           <div class="form-group">
-            <label for="goalTarget">1. Quanto quero juntar no final (Meta)</label>
-            <input type="text" id="goalTarget" class="currency-input" value="R$ 100.000,00" inputmode="numeric" />
+            <label for="assetName">Nome</label>
+            <input type="text" id="assetName" placeholder="Ex: CDB do banco, Poupança..." autocomplete="off" />
           </div>
 
           <div class="form-group">
-            <label for="goalInitial">2. Quanto já tenho hoje para começar</label>
-            <input type="text" id="goalInitial" class="currency-input" value="R$ 10.000,00" inputmode="numeric" />
-            <span class="helper-text">Opcional. Deixe R$ 0,00 se for começar agora.</span>
+            <label for="assetCategory">Tipo</label>
+            <select id="assetCategory"></select>
           </div>
 
           <div class="form-group">
-            <label for="goalTime">3. Em quanto tempo quero alcançar?</label>
+            <label for="assetInstitution">Banco / corretora <span class="helper-text">(opcional)</span></label>
+            <input type="text" id="assetInstitution" placeholder="Ex: Banco do Brasil" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="assetAmount">Valor investido hoje</label>
+            <input type="text" id="assetAmount" class="currency-input" inputmode="numeric" value="R$ 0,00" />
+          </div>
+
+          <div class="form-group">
+            <label for="assetRate">Rende quanto ao ano? <span class="helper-text">(opcional)</span></label>
             <div class="input-combo">
-              <input type="number" id="goalTime" value="5" min="1" max="600" inputmode="numeric" />
-              <select id="goalTimeUnit" aria-label="Unidade de tempo da meta">
-                <option value="years" selected>Anos</option>
-                <option value="months">Meses</option>
-              </select>
+              <input type="text" id="assetRate" inputmode="decimal" placeholder="Ex: 10,5" />
+              <select disabled aria-hidden="true"><option>% ao ano</option></select>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="goalRate">4. Taxa de Juros esperada (%)</label>
-            <div class="input-combo">
-              <input type="text" id="goalRate" value="10,50" inputmode="decimal" />
-              <select id="goalRateUnit" aria-label="Período da taxa da meta">
-                <option value="yearly" selected>% ao ano</option>
-                <option value="monthly">% ao mês</option>
-              </select>
-            </div>
-            <span class="helper-text" id="goalRateConverted">Equivale a cerca de 0,84% ao mês</span>
+            <label for="assetMaturity">Data de vencimento <span class="helper-text">(opcional)</span></label>
+            <input type="date" id="assetMaturity" />
           </div>
 
           <div class="form-group full-width">
-            <label>Atalho rápido de investimento:</label>
-            <div class="preset-grid" id="goalPresets">
-              <button type="button" class="preset-btn" data-rate="6.17">
-                <span class="preset-name">Poupança</span>
-                <span class="preset-rate">~ 6,17% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn selected" data-rate="10.50">
-                <span class="preset-name">Tesouro Selic / CDB</span>
-                <span class="preset-rate">~ 10,50% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn" data-rate="9.50">
-                <span class="preset-name">LCI / LCA</span>
-                <span class="preset-rate">~ 9,50% ao ano</span>
-              </button>
-              <button type="button" class="preset-btn" data-rate="11.00">
-                <span class="preset-name">Fundos Imobiliários</span>
-                <span class="preset-rate">~ 11,00% ao ano</span>
-              </button>
+            <label for="assetNotes">Anotações <span class="helper-text">(opcional)</span></label>
+            <textarea id="assetNotes" rows="2" placeholder="Ex: resgatar só em caso de emergência"></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="submit" class="btn btn-primary" id="assetSubmitBtn">Salvar</button>
+              <button type="button" class="btn btn-secondary" id="cancelEditBtn">Cancelar</button>
             </div>
-          </div>
-        </div>
-
-        <div class="result-highlight" aria-live="polite">
-          <div class="result-main-label">Para chegar em <span id="goalTargetDisplay">R$ 100.000,00</span> em <span id="goalTimeDisplay">5 anos</span>:</div>
-
-          <div class="goal-options">
-            <div class="goal-option-card">
-              <span class="goal-badge">OPÇÃO A — Guardando todo mês</span>
-              <p class="breakdown-label">Partindo do seu valor inicial, você precisa guardar por mês:</p>
-              <div class="result-main-value" style="margin-bottom: 0.25rem;" id="goalMonthlyResult">R$ 0,00</div>
-              <p class="helper-text" id="goalMonthlyNote"></p>
-            </div>
-
-            <div class="goal-option-card">
-              <span class="goal-badge" style="background-color: var(--accent-blue);">OPÇÃO B — Depósito único hoje</span>
-              <p class="breakdown-label">Se não quiser fazer depósitos mensais, precisaria investir hoje de uma só vez:</p>
-              <div class="result-main-value" style="margin-bottom: 0.25rem;" id="goalLumpSumResult">R$ 0,00</div>
-              <p class="helper-text" id="goalLumpSumNote"></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         ABA 3: MINHA CARTEIRA DE INVESTIMENTOS
-         ====================================================================== -->
-    <section id="tab-carteira" class="tab-panel" aria-labelledby="title-carteira">
-      <!-- Banner com Patrimônio Total -->
-      <div class="portfolio-summary-banner">
-        <div>
-          <div class="portfolio-total-label">Patrimônio Total na Carteira</div>
-          <div class="portfolio-total-value" id="portfolioTotalValue">R$ 0,00</div>
-        </div>
-        <button type="button" class="btn-secondary" id="clearPortfolioBtn" style="background:#FFFFFF; color:var(--primary); border-color:#FFFFFF;">
-          Limpar todos os itens
-        </button>
-      </div>
-
-      <!-- Atalho amigável para Backup Celular <-> Computador -->
-      <div class="backup-shortcut-banner">
-        <div class="backup-shortcut-text">
-          📱 💻 Quer abrir esta carteira no computador ou guardar uma cópia segura?
-        </div>
-        <button type="button" class="btn-secondary" id="goToBackupBtn" style="background:#FFFFFF; border-color:var(--accent-blue); color:var(--accent-blue);">
-          Exportar ou Carregar Arquivo
-        </button>
-      </div>
-
-      <!-- Formulário para Adicionar ou Editar Investimento -->
-      <div class="card">
-        <h2 id="title-carteira" class="section-title">Adicionar um investimento meu</h2>
-        <p class="section-desc">Cadastre onde seu dinheiro está aplicado hoje. Tudo fica salvo automaticamente neste aparelho.</p>
-
-        <form id="addAssetForm" class="form-grid">
-          <div class="form-group">
-            <label for="assetName">Nome do Investimento</label>
-            <input type="text" id="assetName" placeholder="Ex: CDB Banco do Brasil, Poupança..." required />
-          </div>
-
-          <div class="form-group">
-            <label for="assetCategory">Tipo de Investimento</label>
-            <select id="assetCategory">
-              <option value="Poupança">Poupança</option>
-              <option value="Tesouro Direto">Tesouro Direto</option>
-              <option value="CDB" selected>CDB</option>
-              <option value="LCI / LCA">LCI / LCA</option>
-              <option value="Fundos Imobiliários">Fundos Imobiliários</option>
-              <option value="Ações">Ações</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="assetAmount">Valor Investido Hoje (R$)</label>
-            <input type="text" id="assetAmount" class="currency-input" value="R$ 0,00" inputmode="numeric" required />
-          </div>
-
-          <div class="form-group" style="justify-content: flex-end; gap: 0.5rem;">
-            <button type="submit" class="btn-primary" id="assetSubmitBtn">
-              + Adicionar à Minha Carteira
-            </button>
-            <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;">
-              Cancelar Edição
-            </button>
           </div>
         </form>
       </div>
 
-      <!-- Lista de Investimentos Cadastrados -->
       <div class="card">
-        <h3 class="section-title">Meus Investimentos Cadastrados</h3>
+        <h2 class="section-title" style="margin-bottom:0.85rem;">Meus investimentos</h2>
         <div id="portfolioList" class="portfolio-list"></div>
       </div>
 
-      <!-- Gráfico de Pizza em Baixo -->
-      <div class="card">
-        <h3 class="section-title">Distribuição da Carteira (Gráfico)</h3>
-        <p class="section-desc">Veja facilmente quanto cada tipo representa no total do seu dinheiro.</p>
-
-        <div id="chartContainer" class="chart-layout">
+      <div class="card" id="chartCard">
+        <h2 class="section-title" style="margin-bottom:0.85rem;">Divisão da carteira</h2>
+        <div class="chart-layout">
           <div class="pie-wrapper" id="pieSvgWrapper"></div>
           <div class="pie-legend" id="pieLegend"></div>
         </div>
       </div>
+
+      <div class="card" id="projectionCard">
+        <h2 class="section-title">Se continuar rendendo assim</h2>
+        <p class="section-desc">Considerando a taxa de cada investimento, sem novos depósitos.</p>
+        <div class="projection-grid" id="projectionGrid"></div>
+      </div>
     </section>
 
-    <!-- ======================================================================
-         ABA 4: CONFIGURAÇÕES E BACKUP (CELULAR <-> COMPUTADOR)
-         ====================================================================== -->
-    <section id="tab-config" class="tab-panel" aria-labelledby="title-config">
-      <!-- Card 1: Tamanho de Letra e Alto Contraste -->
+    <!-- ===================== AJUSTES ===================== -->
+    <section id="tab-config" class="tab-panel" aria-label="Ajustes">
+      <div class="card install-card hidden" id="installCard">
+        <h2 class="section-title">Instalar no celular</h2>
+        <p class="section-desc" style="margin-bottom:0.75rem;">Coloca o ícone na tela inicial e abre como um aplicativo, mesmo sem internet.</p>
+        <button type="button" class="btn btn-primary btn-block hidden" id="installBtn">Instalar aplicativo</button>
+        <ol class="install-steps hidden" id="installIOS">
+          <li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima) do Safari.</li>
+          <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+          <li>Toque em <strong>Adicionar</strong>.</li>
+        </ol>
+        <ol class="install-steps hidden" id="installOther">
+          <li>Abra o menu do navegador (⋮ no canto da tela).</li>
+          <li>Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+        </ol>
+      </div>
+
       <div class="card">
-        <h2 id="title-config" class="section-title">Tamanho das Letras e Leitura</h2>
-        <p class="section-desc">Escolha o tamanho de texto mais confortável para os seus olhos.</p>
+        <h2 class="section-title">Leitura</h2>
 
-        <label>Tamanho do Texto na Tela:</label>
-        <div class="font-size-options" id="fontSizeSelector">
-          <button type="button" class="size-card-btn" data-size="16" data-key="normal" data-label="Normal">
-            <div style="font-size: 16px; font-weight: 800;">Aa — Normal</div>
-            <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">Tamanho padrão (100%)</div>
-          </button>
-
-          <button type="button" class="size-card-btn active" data-size="19" data-key="grande" data-label="Grande">
-            <div style="font-size: 19px; font-weight: 800;">Aa — Grande</div>
-            <div style="font-size: 14px; color: var(--primary); font-weight: 700; margin-top: 4px;">Recomendado (118%)</div>
-          </button>
-
-          <button type="button" class="size-card-btn" data-size="22" data-key="extra-grande" data-label="Extra Grande">
-            <div style="font-size: 22px; font-weight: 800;">Aa — Extra Grande</div>
-            <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">Máximo conforto (135%)</div>
-          </button>
-        </div>
-
-        <hr style="border: none; border-top: 2px solid var(--border-color); margin: 1.5rem 0;" />
-
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-          <div>
-            <label for="toggleContrastBtn" style="font-size: 1.1rem;">Modo Alto Contraste</label>
-            <p class="helper-text">Deixa o fundo branco puro, bordas bem marcadas e letras em preto forte.</p>
+        <div class="settings-row" style="padding-top:0.4rem;">
+          <div style="width:100%;">
+            <span class="label" style="margin-bottom:0.5rem;">Tamanho da letra</span>
+            <div class="option-grid" id="fontSizeSelector">
+              <button type="button" class="option-card" data-key="normal"><span style="font-size:16px;">Aa Normal</span></button>
+              <button type="button" class="option-card" data-key="grande"><span style="font-size:19px;">Aa Grande</span></button>
+              <button type="button" class="option-card" data-key="extra-grande"><span style="font-size:22px;">Aa Extra</span></button>
+            </div>
           </div>
-          <button type="button" id="toggleContrastBtn" class="btn-secondary" style="min-width: 12rem;">
-            Ativar Alto Contraste
-          </button>
         </div>
 
-        <div class="preview-box">
-          <div style="font-weight: 800; margin-bottom: 0.35rem; color: var(--primary);">Exemplo de leitura com o tamanho atual:</div>
-          <p>
-            "Guardar um pouco todo mês com paciência e segurança faz o seu patrimônio crescer de forma tranquila ao longo dos anos."
-          </p>
+        <div class="settings-row">
+          <div style="width:100%;">
+            <span class="label" style="margin-bottom:0.5rem;">Aparência</span>
+            <div class="option-grid" id="themeSelector">
+              <button type="button" class="option-card" data-theme="claro">☀️ Claro</button>
+              <button type="button" class="option-card" data-theme="escuro">🌙 Escuro</button>
+              <button type="button" class="option-card" data-theme="contraste">◐ Alto contraste</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div style="width:100%;">
+            <label for="userName" style="display:block; margin-bottom:0.4rem;">Seu nome <span class="helper-text">(opcional)</span></label>
+            <input type="text" id="userName" placeholder="Ex: Seu José" autocomplete="off" />
+          </div>
         </div>
       </div>
 
-      <!-- Card 2: Backup e Transferência (Celular <-> Computador) -->
-      <div class="card" id="backupSectionCard">
-        <h2 class="section-title">Backup e Transferência (Celular ↔ Computador)</h2>
-        <p class="section-desc">
-          Seus dados já ficam salvos automaticamente neste aparelho. Se quiser levar sua carteira para o computador (ou guardar uma cópia no WhatsApp/E-mail), use os botões abaixo:
-        </p>
-
-        <div class="backup-grid">
-          <!-- Exportar -->
-          <div class="backup-box">
-            <div>
-              <div class="backup-box-title">1. Guardar ou Enviar para o Computador</div>
-              <p class="backup-box-desc" style="margin-top: 0.35rem;">
-                Baixa um arquivo pequeno com todos os seus investimentos e simulações. Você pode enviar esse arquivo para você mesmo por WhatsApp ou E-mail.
-              </p>
-            </div>
-            <button type="button" class="btn-primary" id="exportDataBtn">
-              ⬇ Exportar Meus Dados (Baixar Arquivo)
-            </button>
-          </div>
-
-          <!-- Importar -->
-          <div class="backup-box">
-            <div>
-              <div class="backup-box-title">2. Abrir Arquivo Salvo Anteriormente</div>
-              <p class="backup-box-desc" style="margin-top: 0.35rem;">
-                Se você já baixou o arquivo no celular ou computador, toque abaixo e escolha o arquivo salvo para carregar tudo na hora.
-              </p>
-            </div>
-            <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
-            <button type="button" class="btn-blue" id="importDataBtn">
-              ⬆ Carregar Arquivo Salvo (Importar)
-            </button>
-          </div>
-        </div>
-
-        <hr style="border: none; border-top: 2px solid var(--border-color); margin: 1.5rem 0;" />
-
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-          <div>
-            <div style="font-weight: 700; color: var(--text-primary);">Voltar aos exemplos iniciais</div>
-            <p class="helper-text">Apaga os dados atuais e coloca novamente os 3 investimentos de demonstração.</p>
-          </div>
-          <button type="button" class="btn-secondary" id="restoreDefaultsBtn">
-            Restaurar Exemplos Iniciais
-          </button>
+      <div class="card">
+        <h2 class="section-title">Taxas dos investimentos</h2>
+        <p class="section-desc">Usadas nos atalhos do simulador e na comparação. Ajuste quando as taxas mudarem.</p>
+        <div class="rate-edit-grid" id="presetRatesEditor"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="resetRatesBtn">Voltar às taxas padrão</button>
         </div>
       </div>
+
+      <div class="card">
+        <h2 class="section-title">Meus dados</h2>
+        <p class="section-desc">Faça uma cópia para guardar ou levar para outro celular ou computador.</p>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-primary" id="exportDataBtn">Salvar cópia (backup)</button>
+          <button type="button" class="btn btn-secondary" id="shareBackupBtn">Enviar cópia</button>
+          <button type="button" class="btn btn-blue" id="importDataBtn">Abrir cópia salva</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+        <div class="settings-row" style="margin-top:1rem; border-top:1px solid var(--border-color);">
+          <div>
+            <span class="label">Apagar tudo</span>
+            <span class="helper-text">Remove carteira, histórico e simulações deste aparelho.</span>
+          </div>
+          <button type="button" class="btn btn-danger" id="eraseAllBtn">Apagar tudo</button>
+        </div>
+      </div>
+
+      <p class="app-version" id="appVersion"></p>
     </section>
-
   </main>
 
-  <!-- Modal de Confirmação Acessível -->
+  <!-- ===================== NAVEGAÇÃO ===================== -->
+  <nav class="bottom-nav" aria-label="Menu principal">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn" data-tab="calc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="18"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+        <span>Calculadora</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="sim">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span>Simulador</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Carteira</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="config">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal de confirmação -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <h3 id="modalTitle" class="section-title" style="margin-bottom: 0.5rem;">Confirmar ação</h3>
-      <p id="modalMessage" style="color: var(--text-secondary);">Tem certeza?</p>
+      <h3 id="modalTitle" class="section-title" style="margin-bottom:0.5rem;"></h3>
+      <p id="modalMessage" style="color:var(--text-secondary);"></p>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" id="modalCancelBtn">Cancelar</button>
-        <button type="button" class="btn-primary" id="modalConfirmBtn">Sim, confirmar</button>
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <!-- Aviso flutuante amigável -->
+  <!-- Modal de compartilhar (quando o aparelho não tem compartilhamento nativo) -->
+  <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card">
+      <h3 id="shareModalTitle" class="section-title">Compartilhar</h3>
+      <div class="modal-list">
+        <a class="btn btn-primary" id="shareWhatsBtn" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn btn-blue" id="shareEmailBtn">E-mail</a>
+        <button type="button" class="btn btn-secondary" id="shareCopyBtn">Copiar texto</button>
+        <button type="button" class="btn btn-secondary" id="shareCloseBtn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast-message" role="status" aria-live="polite"></div>
 
-  <script>
-    /* ==========================================================================
-       1. ESTADO GLOBAL E PERSISTÊNCIA AUTOMÁTICA (LOCALSTORAGE)
-       ========================================================================== */
-    const STORAGE_KEY = 'meu_planejador_financeiro_avo_v1';
+  <!-- Relatório usado na impressão / PDF -->
+  <div id="printReport"></div>
 
-    const categoryColors = {
-      'Poupança': '#D97706',
-      'Tesouro Direto': '#1E3A5F',
-      'CDB': '#0F5C4C',
-      'LCI / LCA': '#0D9488',
-      'Fundos Imobiliários': '#7C3AED',
-      'Ações': '#DC2626',
-      'Outro': '#4B5563'
-    };
-
-    const fontSizesList = [
-      { key: 'normal', px: 16, label: 'Normal' },
-      { key: 'grande', px: 19, label: 'Grande' },
-      { key: 'extra-grande', px: 22, label: 'Extra Grande' }
-    ];
-
-    function getDefaultState() {
-      return {
-        settings: {
-          fontSizeKey: 'grande',
-          altoContraste: false
-        },
-        simulation: {
-          initial: 5000,
-          monthly: 500,
-          time: 5,
-          timeUnit: 'years',
-          rate: '10,50',
-          rateUnit: 'yearly'
-        },
-        goal: {
-          target: 100000,
-          initial: 10000,
-          time: 5,
-          timeUnit: 'years',
-          rate: '10,50',
-          rateUnit: 'yearly'
-        },
-        portfolio: [
-          { id: 1, name: 'Tesouro Selic (Reserva)', category: 'Tesouro Direto', amount: 25000, color: categoryColors['Tesouro Direto'] },
-          { id: 2, name: 'CDB Banco do Brasil', category: 'CDB', amount: 18000, color: categoryColors['CDB'] },
-          { id: 3, name: 'Poupança Caixa', category: 'Poupança', amount: 7000, color: categoryColors['Poupança'] }
-        ]
-      };
-    }
-
-    let appState = getDefaultState();
-    let editingAssetId = null;
-
-    function loadFromLocalStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          const def = getDefaultState();
-          appState = {
-            settings: { ...def.settings, ...(parsed.settings || {}) },
-            simulation: { ...def.simulation, ...(parsed.simulation || {}) },
-            goal: { ...def.goal, ...(parsed.goal || {}) },
-            portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : def.portfolio
-          };
-        }
-      } catch (e) {
-        console.warn('Não foi possível ler os dados salvos localmente:', e);
-      }
-    }
-
-    let saveFeedbackTimer = null;
-    function saveToLocalStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const badge = document.getElementById('autosaveBadge');
-        if (badge) {
-          badge.textContent = '✓ Salvo automaticamente neste aparelho';
-          clearTimeout(saveFeedbackTimer);
-          saveFeedbackTimer = setTimeout(() => {
-            badge.textContent = '✓ Salvo neste aparelho';
-          }, 2200);
-        }
-      } catch (e) {
-        console.warn('Erro ao salvar no navegador:', e);
-      }
-    }
-
-    /* ==========================================================================
-       2. UTILITÁRIOS DE FORMATAÇÃO BRASILEIRA E FEEDBACK VISUAL
-       ========================================================================== */
-    function formatBRL(value) {
-      if (isNaN(value) || !isFinite(value)) value = 0;
-      return value.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function parseBRL(str) {
-      if (typeof str === 'number') return str;
-      if (!str) return 0;
-      const digits = String(str).replace(/\D/g, '');
-      return digits ? parseInt(digits, 10) / 100 : 0;
-    }
-
-    function parsePercent(str) {
-      if (!str) return 0;
-      const clean = String(str).replace(/[^\d.,]/g, '').replace(',', '.');
-      const num = parseFloat(clean);
-      return isNaN(num) ? 0 : num;
-    }
-
-    function formatPercentBR(num) {
-      return num.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function attachCurrencyMask(input) {
-      input.addEventListener('input', () => {
-        const numericValue = parseBRL(input.value);
-        input.value = formatBRL(numericValue);
-        input.dispatchEvent(new Event('valueChanged'));
-      });
-      input.addEventListener('focus', () => {
-        setTimeout(() => {
-          input.selectionStart = input.selectionEnd = input.value.length;
-        }, 0);
-      });
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 3400);
-    }
-
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    /* ==========================================================================
-       3. MODAL DE CONFIRMAÇÃO ACESSÍVEL (SUBSTITUI CONFIRM NATIVO)
-       ========================================================================== */
-    function openConfirmModal(title, message, onConfirm) {
-      const backdrop = document.getElementById('confirmModal');
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalMessage').textContent = message;
-      backdrop.classList.add('open');
-
-      const cancelBtn = document.getElementById('modalCancelBtn');
-      const confirmBtn = document.getElementById('modalConfirmBtn');
-
-      const cleanup = () => {
-        backdrop.classList.remove('open');
-        cancelBtn.onclick = null;
-        confirmBtn.onclick = null;
-      };
-
-      cancelBtn.onclick = cleanup;
-      confirmBtn.onclick = () => {
-        cleanup();
-        onConfirm();
-      };
-    }
-
-    /* ==========================================================================
-       4. NAVEGAÇÃO POR ABAS
-       ========================================================================== */
-    function switchTab(tabName) {
-      const tabButtons = document.querySelectorAll('.tab-btn');
-      const tabPanels = document.querySelectorAll('.tab-panel');
-
-      tabButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
-      tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
-    }
-
-    function initTabs() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab(btn.getAttribute('data-tab'));
-        });
-      });
-
-      // Botão de atalho na aba Minha Carteira leva direto para Backup nas Configurações
-      document.getElementById('goToBackupBtn').addEventListener('click', () => {
-        switchTab('config');
-        const backupCard = document.getElementById('backupSectionCard');
-        if (backupCard) {
-          backupCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    }
-
-    /* ==========================================================================
-       5. ABA 1: SIMULAR INVESTIMENTO
-       ========================================================================== */
-    function getMonthlyRate(rateValue, unit) {
-      const r = rateValue / 100;
-      if (r <= 0) return 0;
-      if (unit === 'monthly') return r;
-      return Math.pow(1 + r, 1 / 12) - 1;
-    }
-
-    function updateRateConversionLabel(rateValue, unit, targetEl) {
-      const r = rateValue / 100;
-      if (r <= 0) {
-        targetEl.textContent = 'Taxa de 0,00% (sem rendimento de juros)';
-        return;
-      }
-      if (unit === 'monthly') {
-        const yearly = (Math.pow(1 + r, 12) - 1) * 100;
-        targetEl.textContent = `Equivale a cerca de ${formatPercentBR(yearly)}% ao ano`;
-      } else {
-        const monthly = (Math.pow(1 + r, 1 / 12) - 1) * 100;
-        targetEl.textContent = `Equivale a cerca de ${formatPercentBR(monthly)}% ao mês`;
-      }
-    }
-
-    function syncSimulationInputsFromState() {
-      const s = appState.simulation;
-      document.getElementById('simInitial').value = formatBRL(s.initial);
-      document.getElementById('simMonthly').value = formatBRL(s.monthly);
-      document.getElementById('simTime').value = s.time;
-      document.getElementById('simTimeUnit').value = s.timeUnit;
-      document.getElementById('simRate').value = s.rate;
-      document.getElementById('simRateUnit').value = s.rateUnit;
-      highlightMatchingPreset('#simPresets', s.rate, s.rateUnit);
-    }
-
-    function highlightMatchingPreset(containerSelector, rateStr, rateUnit) {
-      const numericRate = parsePercent(rateStr);
-      document.querySelectorAll(`${containerSelector} .preset-btn`).forEach(btn => {
-        const presetRate = parseFloat(btn.getAttribute('data-rate'));
-        const isMatch = rateUnit === 'yearly' && Math.abs(numericRate - presetRate) < 0.01;
-        btn.classList.toggle('selected', isMatch);
-      });
-    }
-
-    function calculateSimulation(shouldSave = true) {
-      const initial = parseBRL(document.getElementById('simInitial').value);
-      const monthly = parseBRL(document.getElementById('simMonthly').value);
-      const timeRaw = Math.max(1, parseInt(document.getElementById('simTime').value, 10) || 1);
-      const timeUnit = document.getElementById('simTimeUnit').value;
-      const rateStr = document.getElementById('simRate').value;
-      const rateRaw = parsePercent(rateStr);
-      const rateUnit = document.getElementById('simRateUnit').value;
-
-      appState.simulation = { initial, monthly, time: timeRaw, timeUnit, rate: rateStr, rateUnit };
-      if (shouldSave) saveToLocalStorage();
-
-      updateRateConversionLabel(rateRaw, rateUnit, document.getElementById('simRateConverted'));
-      highlightMatchingPreset('#simPresets', rateStr, rateUnit);
-
-      const months = timeUnit === 'years' ? timeRaw * 12 : timeRaw;
-      const i = getMonthlyRate(rateRaw, rateUnit);
-
-      let totalFinal = 0;
-      if (i === 0) {
-        totalFinal = initial + (monthly * months);
-      } else {
-        const factor = Math.pow(1 + i, months);
-        totalFinal = (initial * factor) + (monthly * ((factor - 1) / i));
-      }
-
-      const totalInvested = initial + (monthly * months);
-      const totalInterest = Math.max(0, totalFinal - totalInvested);
-
-      document.getElementById('simResultTotal').textContent = formatBRL(totalFinal);
-      document.getElementById('simResultInvested').textContent = formatBRL(totalInvested);
-      document.getElementById('simResultInterest').textContent = '+ ' + formatBRL(totalInterest);
-
-      let pctInvested = 100;
-      let pctInterest = 0;
-      if (totalFinal > 0) {
-        pctInvested = Math.round((totalInvested / totalFinal) * 100);
-        pctInterest = 100 - pctInvested;
-      }
-      document.getElementById('simBarInvested').style.width = `${pctInvested}%`;
-      document.getElementById('simBarInterest').style.width = `${pctInterest}%`;
-      document.getElementById('simPctInvested').textContent = `${pctInvested}%`;
-      document.getElementById('simPctInterest').textContent = `${pctInterest}%`;
-    }
-
-    function initSimulationTab() {
-      syncSimulationInputsFromState();
-
-      ['simInitial', 'simMonthly', 'simTime', 'simTimeUnit', 'simRate', 'simRateUnit'].forEach(id => {
-        const el = document.getElementById(id);
-        el.addEventListener('input', () => calculateSimulation(true));
-        el.addEventListener('change', () => calculateSimulation(true));
-        el.addEventListener('valueChanged', () => calculateSimulation(true));
-      });
-
-      document.querySelectorAll('#simPresets .preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rate = parseFloat(btn.getAttribute('data-rate')).toFixed(2).replace('.', ',');
-          document.getElementById('simRate').value = rate;
-          document.getElementById('simRateUnit').value = 'yearly';
-          calculateSimulation(true);
-        });
-      });
-
-      calculateSimulation(false);
-    }
-
-    /* ==========================================================================
-       6. ABA 2: META DE VALOR
-       ========================================================================== */
-    function syncGoalInputsFromState() {
-      const g = appState.goal;
-      document.getElementById('goalTarget').value = formatBRL(g.target);
-      document.getElementById('goalInitial').value = formatBRL(g.initial);
-      document.getElementById('goalTime').value = g.time;
-      document.getElementById('goalTimeUnit').value = g.timeUnit;
-      document.getElementById('goalRate').value = g.rate;
-      document.getElementById('goalRateUnit').value = g.rateUnit;
-      highlightMatchingPreset('#goalPresets', g.rate, g.rateUnit);
-    }
-
-    function calculateGoal(shouldSave = true) {
-      const target = parseBRL(document.getElementById('goalTarget').value);
-      const initial = parseBRL(document.getElementById('goalInitial').value);
-      const timeRaw = Math.max(1, parseInt(document.getElementById('goalTime').value, 10) || 1);
-      const timeUnit = document.getElementById('goalTimeUnit').value;
-      const rateStr = document.getElementById('goalRate').value;
-      const rateRaw = parsePercent(rateStr);
-      const rateUnit = document.getElementById('goalRateUnit').value;
-
-      appState.goal = { target, initial, time: timeRaw, timeUnit, rate: rateStr, rateUnit };
-      if (shouldSave) saveToLocalStorage();
-
-      updateRateConversionLabel(rateRaw, rateUnit, document.getElementById('goalRateConverted'));
-      highlightMatchingPreset('#goalPresets', rateStr, rateUnit);
-
-      const months = timeUnit === 'years' ? timeRaw * 12 : timeRaw;
-      const i = getMonthlyRate(rateRaw, rateUnit);
-
-      document.getElementById('goalTargetDisplay').textContent = formatBRL(target);
-      const unitLabel = timeUnit === 'years'
-        ? (timeRaw === 1 ? '1 ano' : `${timeRaw} anos`)
-        : (timeRaw === 1 ? '1 mês' : `${timeRaw} meses`);
-      document.getElementById('goalTimeDisplay').textContent = unitLabel;
-
-      // OPÇÃO A: Quanto guardar por mês
-      let requiredMonthly = 0;
-      let monthlyNote = '';
-
-      if (target <= 0) {
-        requiredMonthly = 0;
-        monthlyNote = 'Informe acima quanto deseja juntar.';
-      } else if (i === 0) {
-        const remaining = Math.max(0, target - initial);
-        requiredMonthly = remaining / months;
-        monthlyNote = `Total de ${months} parcelas mensais sem juros.`;
-      } else {
-        const factor = Math.pow(1 + i, months);
-        const futureInitial = initial * factor;
-        if (futureInitial >= target) {
-          requiredMonthly = 0;
-          monthlyNote = 'Boa notícia! Só o valor que você já tem hoje já ultrapassa sua meta nesse prazo.';
-        } else {
-          requiredMonthly = (target - futureInitial) / ((factor - 1) / i);
-          const totalOutOfPocket = initial + (requiredMonthly * months);
-          monthlyNote = `Ao todo sairá ${formatBRL(totalOutOfPocket)} do seu bolso; o restante virá dos juros.`;
-        }
-      }
-
-      document.getElementById('goalMonthlyResult').textContent = formatBRL(requiredMonthly) + ' / mês';
-      document.getElementById('goalMonthlyNote').textContent = monthlyNote;
-
-      // OPÇÃO B: Depósito único hoje
-      let requiredLumpSum = 0;
-      if (target > 0) {
-        requiredLumpSum = i === 0 ? target : target / Math.pow(1 + i, months);
-      }
-      document.getElementById('goalLumpSumResult').textContent = formatBRL(requiredLumpSum);
-      const lumpGain = Math.max(0, target - requiredLumpSum);
-      document.getElementById('goalLumpSumNote').textContent =
-        `Renderia ${formatBRL(lumpGain)} em juros até o final do prazo.`;
-    }
-
-    function initGoalTab() {
-      syncGoalInputsFromState();
-
-      ['goalTarget', 'goalInitial', 'goalTime', 'goalTimeUnit', 'goalRate', 'goalRateUnit'].forEach(id => {
-        const el = document.getElementById(id);
-        el.addEventListener('input', () => calculateGoal(true));
-        el.addEventListener('change', () => calculateGoal(true));
-        el.addEventListener('valueChanged', () => calculateGoal(true));
-      });
-
-      document.querySelectorAll('#goalPresets .preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rate = parseFloat(btn.getAttribute('data-rate')).toFixed(2).replace('.', ',');
-          document.getElementById('goalRate').value = rate;
-          document.getElementById('goalRateUnit').value = 'yearly';
-          calculateGoal(true);
-        });
-      });
-
-      calculateGoal(false);
-    }
-
-    /* ==========================================================================
-       7. ABA 3: MINHA CARTEIRA (ADICIONAR, EDITAR, REMOVER E GRÁFICO PIZZA)
-       ========================================================================== */
-    function resetAssetForm() {
-      editingAssetId = null;
-      document.getElementById('assetName').value = '';
-      document.getElementById('assetCategory').value = 'CDB';
-      document.getElementById('assetAmount').value = 'R$ 0,00';
-      document.getElementById('assetSubmitBtn').textContent = '+ Adicionar à Minha Carteira';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
-
-    function startEditAsset(id) {
-      const item = appState.portfolio.find(a => a.id === id);
-      if (!item) return;
-
-      editingAssetId = id;
-      document.getElementById('assetName').value = item.name;
-      document.getElementById('assetCategory').value = categoryColors[item.category] ? item.category : 'Outro';
-      document.getElementById('assetAmount').value = formatBRL(item.amount);
-      document.getElementById('assetSubmitBtn').textContent = '✓ Salvar Alteração';
-      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
-
-      renderPortfolio();
-      document.getElementById('addAssetForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      document.getElementById('assetName').focus();
-    }
-
-    function renderPortfolio() {
-      const listEl = document.getElementById('portfolioList');
-      const totalEl = document.getElementById('portfolioTotalValue');
-
-      const total = appState.portfolio.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-      totalEl.textContent = formatBRL(total);
-
-      if (appState.portfolio.length === 0) {
-        listEl.innerHTML = `
-          <div style="text-align:center; padding: 2rem 1rem; color: var(--text-secondary);">
-            <p style="font-weight:700; font-size:1.1rem;">Sua carteira está vazia no momento.</p>
-            <p>Use o formulário acima para adicionar seus investimentos.</p>
-          </div>
-        `;
-        renderPieChart([]);
-        return;
-      }
-
-      listEl.innerHTML = appState.portfolio.map(item => {
-        const color = item.color || categoryColors[item.category] || '#4B5563';
-        const isEditing = item.id === editingAssetId;
-        return `
-          <div class="asset-item ${isEditing ? 'editing' : ''}">
-            <div class="asset-info">
-              <span class="asset-color-dot" style="background-color: ${color};"></span>
-              <div>
-                <div class="asset-name">${escapeHTML(item.name)}</div>
-                <div class="asset-category">${escapeHTML(item.category)}</div>
-              </div>
-            </div>
-            <div class="asset-actions">
-              <span class="asset-amount">${formatBRL(item.amount)}</span>
-              <button type="button" class="btn-edit" data-edit-id="${item.id}" aria-label="Editar ${escapeHTML(item.name)}">
-                Editar
-              </button>
-              <button type="button" class="btn-remove" data-remove-id="${item.id}" aria-label="Remover ${escapeHTML(item.name)}">
-                Remover
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          startEditAsset(Number(btn.getAttribute('data-edit-id')));
-        });
-      });
-
-      listEl.querySelectorAll('[data-remove-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.getAttribute('data-remove-id'));
-          const target = appState.portfolio.find(i => i.id === id);
-          openConfirmModal(
-            'Remover investimento',
-            `Deseja remover "${target ? target.name : 'este item'}" da sua carteira?`,
-            () => {
-              if (editingAssetId === id) resetAssetForm();
-              appState.portfolio = appState.portfolio.filter(item => item.id !== id);
-              saveToLocalStorage();
-              renderPortfolio();
-              showToast('Investimento removido da carteira.');
-            }
-          );
-        });
-      });
-
-      // Agrupa por categoria para o gráfico de pizza
-      const grouped = {};
-      appState.portfolio.forEach(item => {
-        const cat = item.category || 'Outro';
-        grouped[cat] = (grouped[cat] || 0) + Number(item.amount || 0);
-      });
-
-      const chartData = Object.entries(grouped)
-        .map(([category, amount]) => ({
-          category,
-          amount,
-          color: categoryColors[category] || '#4B5563',
-          percent: total > 0 ? (amount / total) * 100 : 0
-        }))
-        .sort((a, b) => b.amount - a.amount);
-
-      renderPieChart(chartData);
-    }
-
-    function renderPieChart(data) {
-      const svgWrapper = document.getElementById('pieSvgWrapper');
-      const legendEl = document.getElementById('pieLegend');
-
-      if (!data || data.length === 0) {
-        svgWrapper.innerHTML = `
-          <svg viewBox="0 0 200 200" role="img" aria-label="Gráfico vazio">
-            <circle cx="100" cy="100" r="85" fill="var(--bg-subtle)" stroke="var(--border-color)" stroke-width="3" />
-            <text x="100" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="14" font-weight="700">Sem dados</text>
-          </svg>
-        `;
-        legendEl.innerHTML = `<p class="helper-text">Adicione pelo menos um investimento para visualizar o gráfico.</p>`;
-        return;
-      }
-
-      const cx = 100;
-      const cy = 100;
-      const r = 88;
-      let cumulativePercent = 0;
-
-      function getCoordinatesForPercent(percent) {
-        const angle = 2 * Math.PI * percent - Math.PI / 2;
-        return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-      }
-
-      let slicesSVG = '';
-
-      if (data.length === 1) {
-        slicesSVG = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${data[0].color}" stroke="#FFFFFF" stroke-width="2" />`;
-      } else {
-        data.forEach(slice => {
-          const fraction = slice.percent / 100;
-          const [startX, startY] = getCoordinatesForPercent(cumulativePercent);
-          cumulativePercent += fraction;
-          const [endX, endY] = getCoordinatesForPercent(cumulativePercent);
-          const largeArcFlag = fraction > 0.5 ? 1 : 0;
-
-          const pathData = [
-            `M ${cx} ${cy}`,
-            `L ${startX} ${startY}`,
-            `A ${r} ${r} 0 ${largeArcFlag} 1 ${endX} ${endY}`,
-            'Z'
-          ].join(' ');
-
-          slicesSVG += `<path d="${pathData}" fill="${slice.color}" stroke="#FFFFFF" stroke-width="2.5"></path>`;
-        });
-      }
-
-      slicesSVG += `<circle cx="${cx}" cy="${cy}" r="36" fill="var(--bg-card)" />`;
-
-      svgWrapper.innerHTML = `
-        <svg viewBox="0 0 200 200" role="img" aria-label="Gráfico de distribuição dos investimentos">
-          ${slicesSVG}
-        </svg>
-      `;
-
-      legendEl.innerHTML = data.map(item => `
-        <div class="legend-row">
-          <div class="legend-left">
-            <span class="asset-color-dot" style="background-color: ${item.color};"></span>
-            <span>${escapeHTML(item.category)}</span>
-          </div>
-          <div class="legend-right">
-            <span>${formatBRL(item.amount)}</span>
-            <span class="legend-pct">${item.percent.toFixed(1).replace('.', ',')}%</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function initPortfolioTab() {
-      const form = document.getElementById('addAssetForm');
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById('assetName');
-        const catSelect = document.getElementById('assetCategory');
-        const amountInput = document.getElementById('assetAmount');
-
-        const name = nameInput.value.trim();
-        const category = catSelect.value;
-        const amount = parseBRL(amountInput.value);
-        const color = categoryColors[category] || '#4B5563';
-
-        if (!name) {
-          showToast('Por favor, digite o nome do investimento.');
-          nameInput.focus();
-          return;
-        }
-        if (amount <= 0) {
-          showToast('Por favor, informe um valor maior que R$ 0,00.');
-          amountInput.focus();
-          return;
-        }
-
-        if (editingAssetId !== null) {
-          const idx = appState.portfolio.findIndex(a => a.id === editingAssetId);
-          if (idx !== -1) {
-            appState.portfolio[idx] = { id: editingAssetId, name, category, amount, color };
-          }
-          resetAssetForm();
-          saveToLocalStorage();
-          renderPortfolio();
-          showToast('Investimento atualizado e salvo!');
-        } else {
-          appState.portfolio.push({
-            id: Date.now(),
-            name,
-            category,
-            amount,
-            color
-          });
-          resetAssetForm();
-          saveToLocalStorage();
-          renderPortfolio();
-          showToast('Investimento adicionado e salvo!');
-        }
-      });
-
-      document.getElementById('cancelEditBtn').addEventListener('click', () => {
-        resetAssetForm();
-        renderPortfolio();
-      });
-
-      document.getElementById('clearPortfolioBtn').addEventListener('click', () => {
-        if (appState.portfolio.length === 0) {
-          showToast('A carteira já está limpa.');
-          return;
-        }
-        openConfirmModal(
-          'Limpar toda a carteira',
-          'Tem certeza que deseja apagar todos os investimentos cadastrados nesta lista?',
-          () => {
-            resetAssetForm();
-            appState.portfolio = [];
-            saveToLocalStorage();
-            renderPortfolio();
-            showToast('Todos os itens da carteira foram removidos.');
-          }
-        );
-      });
-
-      renderPortfolio();
-    }
-
-    /* ==========================================================================
-       8. ABA 4: CONFIGURAÇÕES (FONTE, CONTRASTE E BACKUP EXPORTAR / IMPORTAR)
-       ========================================================================== */
-    function applyAccessibilityFromState() {
-      const { fontSizeKey, altoContraste } = appState.settings;
-      const found = fontSizesList.find(f => f.key === fontSizeKey) || fontSizesList[1];
-
-      document.documentElement.style.setProperty('--base-font-size', `${found.px}px`);
-      document.getElementById('quickFontLabel').textContent = `Letra: ${found.label}`;
-
-      document.querySelectorAll('#fontSizeSelector .size-card-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-key') === found.key);
-      });
-
-      document.body.classList.toggle('high-contrast', Boolean(altoContraste));
-      document.getElementById('toggleContrastBtn').textContent = altoContraste
-        ? 'Desativar Alto Contraste'
-        : 'Ativar Alto Contraste';
-    }
-
-    function exportBackupFile() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const filename = `planejador-financeiro-avo-${yyyy}-${mm}-${dd}.json`;
-
-      const payload = {
-        app: 'Meu Planejador Financeiro',
-        exportedAt: today.toISOString(),
-        data: appState
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast(`Arquivo "${filename}" baixado com sucesso!`);
-    }
-
-    function handleImportBackupFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-
-      reader.onload = (event) => {
-        try {
-          const parsed = JSON.parse(event.target.result);
-          const importedData = parsed && parsed.data ? parsed.data : parsed;
-
-          if (!importedData || !Array.isArray(importedData.portfolio)) {
-            showToast('Este arquivo não parece ser um backup válido do Planejador.');
-            return;
-          }
-
-          const def = getDefaultState();
-          appState = {
-            settings: { ...def.settings, ...(importedData.settings || {}) },
-            simulation: { ...def.simulation, ...(importedData.simulation || {}) },
-            goal: { ...def.goal, ...(importedData.goal || {}) },
-            portfolio: importedData.portfolio.map((item, idx) => ({
-              id: item.id || (Date.now() + idx),
-              name: String(item.name || 'Investimento'),
-              category: categoryColors[item.category] ? item.category : 'Outro',
-              amount: Math.max(0, Number(item.amount) || 0),
-              color: item.color || categoryColors[item.category] || '#4B5563'
-            }))
-          };
-
-          saveToLocalStorage();
-          applyAccessibilityFromState();
-          syncSimulationInputsFromState();
-          calculateSimulation(false);
-          syncGoalInputsFromState();
-          calculateGoal(false);
-          resetAssetForm();
-          renderPortfolio();
-
-          showToast('✓ Dados carregados com sucesso!');
-        } catch (err) {
-          showToast('Não foi possível ler este arquivo. Verifique se escolheu o arquivo .json correto.');
-        }
-      };
-
-      reader.readAsText(file);
-    }
-
-    function initSettingsAndBackup() {
-      applyAccessibilityFromState();
-
-      document.querySelectorAll('#fontSizeSelector .size-card-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.settings.fontSizeKey = btn.getAttribute('data-key');
-          saveToLocalStorage();
-          applyAccessibilityFromState();
-          showToast(`Tamanho da letra alterado para ${btn.getAttribute('data-label')}.`);
-        });
-      });
-
-      document.getElementById('quickFontCycleBtn').addEventListener('click', () => {
-        const currentIdx = fontSizesList.findIndex(f => f.key === appState.settings.fontSizeKey);
-        const next = fontSizesList[(currentIdx + 1) % fontSizesList.length];
-        appState.settings.fontSizeKey = next.key;
-        saveToLocalStorage();
-        applyAccessibilityFromState();
-        showToast(`Tamanho da letra: ${next.label}`);
-      });
-
-      document.getElementById('toggleContrastBtn').addEventListener('click', () => {
-        appState.settings.altoContraste = !appState.settings.altoContraste;
-        saveToLocalStorage();
-        applyAccessibilityFromState();
-        showToast(appState.settings.altoContraste ? 'Modo Alto Contraste ativado.' : 'Modo Alto Contraste desativado.');
-      });
-
-      // Exportar JSON
-      document.getElementById('exportDataBtn').addEventListener('click', exportBackupFile);
-
-      // Importar JSON
-      const fileInput = document.getElementById('importFileInput');
-      document.getElementById('importDataBtn').addEventListener('click', () => {
-        fileInput.value = '';
-        fileInput.click();
-      });
-
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) handleImportBackupFile(file);
-      });
-
-      // Restaurar exemplos iniciais
-      document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
-        openConfirmModal(
-          'Restaurar exemplos iniciais',
-          'Isso substituirá sua carteira e simulações atuais pelos valores de exemplo. Deseja continuar?',
-          () => {
-            appState = getDefaultState();
-            saveToLocalStorage();
-            applyAccessibilityFromState();
-            syncSimulationInputsFromState();
-            calculateSimulation(false);
-            syncGoalInputsFromState();
-            calculateGoal(false);
-            resetAssetForm();
-            renderPortfolio();
-            showToast('Exemplos iniciais restaurados!');
-          }
-        );
-      });
-    }
-
-    /* ==========================================================================
-       9. INICIALIZAÇÃO DO APLICATIVO
-       ========================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadFromLocalStorage();
-      document.querySelectorAll('.currency-input').forEach(attachCurrencyMask);
-      initTabs();
-      initSimulationTab();
-      initGoalTab();
-      initPortfolioTab();
-      initSettingsAndBackup();
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
