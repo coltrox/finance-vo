@@ -774,6 +774,20 @@ table.data-table td.strong { font-weight: 800; }
 
 .pct-result .big { font-size: 1.45rem; font-weight: 800; display: block; word-break: break-word; }
 
+#savedCount:not(:empty) {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background-color: var(--gold);
+  color: #FFFFFF;
+  font-size: 0.8em;
+  line-height: 1.4em;
+}
+
+.saved-result { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 0.35rem; word-break: break-word; }
+.saved-actions { grid-template-columns: repeat(3, 1fr); }
+
 /* ---------- Carteira ---------- */
 .portfolio-summary-banner {
   background-color: var(--primary);
@@ -1061,6 +1075,8 @@ body.theme-escuro .portfolio-stat { background-color: rgba(0, 0, 0, 0.12); }
   .option-grid { grid-template-columns: 1fr; }
   .projection-grid { grid-template-columns: 1fr; }
   .modal-actions { grid-template-columns: 1fr; }
-  .seg-btn { font-size: 0.88rem; padding: 0.4rem 0.25rem; }
+  .seg-btn { font-size: 0.82rem; padding: 0.4rem 0.15rem; }
+  .saved-actions { grid-template-columns: 1fr 1fr; }
+  .saved-actions .btn-danger { grid-column: 1 / -1; }
   .key { min-height: 3.9rem; }
 }

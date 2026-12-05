@@ -1,5 +1,5 @@
 /* Service worker — funciona sem internet */
-const CACHE = 'planejador-v2.0.0';
+const CACHE = 'planejador-v2.1.0';
 const ASSETS = [
   './',
   './index.html',

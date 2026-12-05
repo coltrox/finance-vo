@@ -161,6 +161,7 @@
         <button type="button" class="seg-btn active" data-sub="sim-rende">Quanto rende</button>
         <button type="button" class="seg-btn" data-sub="sim-meta">Minha meta</button>
         <button type="button" class="seg-btn" data-sub="sim-compare">Comparar</button>
+        <button type="button" class="seg-btn" data-sub="sim-saved">Salvas <span id="savedCount"></span></button>
       </div>
 
       <!-- Quanto rende -->
@@ -270,6 +271,7 @@
           </details>
 
           <div class="btn-row">
+            <button type="button" class="btn btn-blue" data-save-sim="rende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar simulação</button>
             <button type="button" class="btn btn-primary" id="simShareBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
               Compartilhar
@@ -347,6 +349,7 @@
           </div>
 
           <div class="btn-row">
+            <button type="button" class="btn btn-blue" data-save-sim="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar simulação</button>
             <button type="button" class="btn btn-primary" id="goalShareBtn">Compartilhar</button>
             <button type="button" class="btn btn-secondary" id="goalToSimBtn">Simular guardando esse valor</button>
           </div>
@@ -383,9 +386,17 @@
           <div class="compare-list" id="compareList"></div>
 
           <div class="btn-row">
+            <button type="button" class="btn btn-blue" data-save-sim="comparar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Salvar simulação</button>
             <button type="button" class="btn btn-primary" id="cmpShareBtn">Compartilhar</button>
           </div>
           <p class="helper-text" style="margin-top:0.75rem;">As taxas podem ser ajustadas em Ajustes → Taxas dos investimentos.</p>
+        </div>
+      </div>
+      <!-- Salvas -->
+      <div id="sim-saved" class="sub-panel">
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom:0.85rem;">Simulações salvas</h2>
+          <div class="portfolio-list" id="savedSimsList"></div>
         </div>
       </div>
     </section>
@@ -604,6 +615,19 @@
         <button type="button" class="btn btn-primary" id="modalConfirmBtn">Confirmar</button>
       </div>
     </div>
+  </div>
+
+  <!-- Modal para dar nome à simulação -->
+  <div id="nameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <form class="modal-card" id="nameModalForm">
+      <h3 id="nameModalTitle" class="section-title" style="margin-bottom:0.75rem;">Salvar simulação</h3>
+      <label for="nameModalInput" style="display:block; margin-bottom:0.4rem;">Nome</label>
+      <input type="text" id="nameModalInput" maxlength="80" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="nameModalCancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
   </div>
 
   <!-- Modal de compartilhar (quando o aparelho não tem compartilhamento nativo) -->

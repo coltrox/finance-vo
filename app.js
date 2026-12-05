@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
   const STORAGE_KEY = 'meu_planejador_financeiro_avo_v1';
 
   const CATEGORIES = [
@@ -27,12 +27,21 @@
     { key: 'extra-grande', px: 22, label: 'Extra grande' }
   ];
 
+  // Taxas de referência (dez/2026): Selic 13,75%, CDI ~13,65%, poupança ~8,25% em 12 meses
   const DEFAULT_PRESETS = [
-    { id: 'poup', name: 'Poupança', rate: 6.17, isento: true },
-    { id: 'cdb', name: 'Tesouro Selic / CDB', rate: 10.5, isento: false },
-    { id: 'lci', name: 'LCI / LCA', rate: 9.5, isento: true },
-    { id: 'fii', name: 'Fundos Imobiliários', rate: 11.0, isento: true }
+    { id: 'poup', name: 'Poupança', rate: 8.25, isento: true },
+    { id: 'cdb', name: 'Tesouro Selic / CDB', rate: 13.65, isento: false },
+    { id: 'lci', name: 'LCI / LCA', rate: 12.3, isento: true },
+    { id: 'fii', name: 'Fundos Imobiliários', rate: 12.0, isento: true }
   ];
+  // Taxas padrão antigas: se ainda estiverem salvas sem alteração, são atualizadas
+  const OLD_DEFAULT_RATES = { poup: 6.17, cdb: 10.5, lci: 9.5, fii: 11.0 };
+
+  const SAVED_TYPES = {
+    rende: { label: 'Quanto rende', sub: 'sim-rende' },
+    meta: { label: 'Minha meta', sub: 'sim-meta' },
+    comparar: { label: 'Comparação', sub: 'sim-compare' }
+  };
 
   function getDefaultState() {
     return {
@@ -46,11 +55,12 @@
       },
       simulation: {
         initial: 5000, monthly: 500, time: 5, timeUnit: 'years',
-        rate: '10,50', rateUnit: 'yearly', ir: true, inflation: false, inflRate: '4,50'
+        rate: '13,65', rateUnit: 'yearly', ir: true, inflation: false, inflRate: '4,60'
       },
-      goal: { target: 100000, initial: 10000, time: 5, timeUnit: 'years', rate: '10,50', rateUnit: 'yearly' },
+      goal: { target: 100000, initial: 10000, time: 5, timeUnit: 'years', rate: '13,65', rateUnit: 'yearly' },
       compare: { initial: 5000, monthly: 500, time: 5, timeUnit: 'years' },
       calcHistory: [],
+      savedSims: [],
       portfolio: []
     };
   }
@@ -83,7 +93,8 @@
     let presets = Array.isArray(s.presets) ? s.presets : def.settings.presets;
     presets = DEFAULT_PRESETS.map(dp => {
       const found = presets.find(p => p.id === dp.id);
-      const rate = found ? Number(found.rate) : dp.rate;
+      let rate = found ? Number(found.rate) : dp.rate;
+      if (found && Math.abs(rate - OLD_DEFAULT_RATES[dp.id]) < 0.001) rate = dp.rate;
       return { ...dp, rate: isFinite(rate) && rate >= 0 ? rate : dp.rate };
     });
     return {
@@ -100,6 +111,17 @@
       goal: { ...def.goal, ...(parsed.goal || {}) },
       compare: { ...def.compare, ...(parsed.compare || {}) },
       calcHistory: Array.isArray(parsed.calcHistory) ? parsed.calcHistory.slice(0, 30) : [],
+      savedSims: Array.isArray(parsed.savedSims)
+        ? parsed.savedSims.filter(x => x && SAVED_TYPES[x.type] && x.data && typeof x.data === 'object').slice(0, 200).map((x, idx) => ({
+            id: x.id || (Date.now() + idx),
+            type: x.type,
+            name: String(x.name || 'Simulação').slice(0, 80),
+            date: String(x.date || ''),
+            data: x.data,
+            result: String(x.result || ''),
+            summary: String(x.summary || '')
+          }))
+        : [],
       portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio.map(normalizeAsset) : []
     };
   }
@@ -1067,6 +1089,146 @@
   }
 
   /* ------------------------------------------------------------------
+     SIMULADOR — Simulações salvas
+     ------------------------------------------------------------------ */
+  function askName(defaultName, onSave) {
+    const modal = $('nameModal');
+    const input = $('nameModalInput');
+    input.value = defaultName;
+    modal.classList.add('open');
+    setTimeout(() => { input.focus(); input.select(); }, 50);
+    const close = () => {
+      modal.classList.remove('open');
+      $('nameModalForm').onsubmit = null;
+    };
+    $('nameModalCancel').onclick = close;
+    $('nameModalForm').onsubmit = (e) => {
+      e.preventDefault();
+      const name = input.value.trim() || defaultName;
+      close();
+      onSave(name);
+    };
+  }
+
+  function currentSnapshot(type) {
+    if (type === 'rende') {
+      const s = lastSim;
+      return {
+        data: { ...state.simulation },
+        defaultName: `${formatBRL(s.monthly)} por mês, ${timeLabel(s.time, s.timeUnit)}`,
+        result: formatBRL(s.net),
+        summary: `Início ${formatBRL(s.initial)} + ${formatBRL(s.monthly)}/mês · ${timeLabel(s.time, s.timeUnit)} · ${formatPct(s.rate)} ${s.rateUnit === 'yearly' ? 'ao ano' : 'ao mês'}`
+      };
+    }
+    if (type === 'meta') {
+      const g = lastGoal;
+      return {
+        data: { ...state.goal },
+        defaultName: `Meta de ${formatBRL(g.target)}`,
+        result: `${formatBRL(g.requiredMonthly)} / mês`,
+        summary: `Juntar ${formatBRL(g.target)} em ${timeLabel(g.time, g.timeUnit)} · já tem ${formatBRL(g.initial)} · ${formatPct(g.rate)} ${g.rateUnit === 'yearly' ? 'ao ano' : 'ao mês'}`
+      };
+    }
+    const c = lastCompare;
+    const best = c.results[0];
+    return {
+      data: { ...state.compare },
+      defaultName: `Comparação ${timeLabel(c.time, c.timeUnit)}`,
+      result: `${best.name}: ${formatBRL(best.net)}`,
+      summary: `Início ${formatBRL(c.initial)} + ${formatBRL(c.monthly)}/mês · ${timeLabel(c.time, c.timeUnit)}`
+    };
+  }
+
+  function saveSimulation(type) {
+    const snap = currentSnapshot(type);
+    askName(snap.defaultName, (name) => {
+      state.savedSims.unshift({
+        id: Date.now(),
+        type,
+        name: name.slice(0, 80),
+        date: todayBR(),
+        data: snap.data,
+        result: snap.result,
+        summary: snap.summary
+      });
+      saveNow();
+      renderSavedSims();
+      showToast('Simulação salva');
+    });
+  }
+
+  function openSavedSim(item) {
+    const group = document.querySelector('.segmented[data-group="sim"]');
+    if (item.type === 'rende') {
+      state.simulation = { ...getDefaultState().simulation, ...item.data };
+      syncSimInputs();
+      calculateSimulation();
+    } else if (item.type === 'meta') {
+      state.goal = { ...getDefaultState().goal, ...item.data };
+      syncGoalInputs();
+      calculateGoal();
+    } else {
+      state.compare = { ...getDefaultState().compare, ...item.data };
+      syncCompareInputs();
+      calculateCompare();
+    }
+    switchSub(group, SAVED_TYPES[item.type].sub);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderSavedSims() {
+    const n = state.savedSims.length;
+    $('savedCount').textContent = n ? String(n) : '';
+    const list = $('savedSimsList');
+    if (!n) {
+      list.innerHTML = '<div class="empty-state">Nenhuma simulação salva ainda.<br>Use o botão <strong>Salvar simulação</strong> em Quanto rende, Minha meta ou Comparar.</div>';
+      return;
+    }
+    list.innerHTML = state.savedSims.map(x => `
+      <div class="asset-item">
+        <div class="asset-name">${escapeHTML(x.name)}</div>
+        <div class="asset-meta" style="margin-top:0.3rem;">
+          <span class="tag green">${SAVED_TYPES[x.type].label}</span>
+          ${x.date ? `<span class="tag">${escapeHTML(x.date)}</span>` : ''}
+        </div>
+        ${x.result ? `<div class="saved-result">${escapeHTML(x.result)}</div>` : ''}
+        ${x.summary ? `<div class="asset-notes">${escapeHTML(x.summary)}</div>` : ''}
+        <div class="asset-actions saved-actions">
+          <button type="button" class="btn btn-primary btn-small" data-open-saved="${x.id}">Abrir</button>
+          <button type="button" class="btn btn-secondary btn-small" data-share-saved="${x.id}">Compartilhar</button>
+          <button type="button" class="btn btn-danger btn-small" data-del-saved="${x.id}">Apagar</button>
+        </div>
+      </div>`).join('');
+
+    const find = (id) => state.savedSims.find(x => String(x.id) === id);
+    list.querySelectorAll('[data-open-saved]').forEach(b => b.addEventListener('click', () => {
+      const x = find(b.dataset.openSaved);
+      if (x) openSavedSim(x);
+    }));
+    list.querySelectorAll('[data-share-saved]').forEach(b => b.addEventListener('click', () => {
+      const x = find(b.dataset.shareSaved);
+      if (x) shareText(x.name, `💾 ${x.name} (${x.date})\n${x.summary}\nResultado: ${x.result}`);
+    }));
+    list.querySelectorAll('[data-del-saved]').forEach(b => b.addEventListener('click', () => {
+      const x = find(b.dataset.delSaved);
+      if (!x) return;
+      confirmAction('Apagar simulação', `Apagar "${x.name}"?`, 'Apagar', () => {
+        state.savedSims = state.savedSims.filter(y => y.id !== x.id);
+        saveNow();
+        renderSavedSims();
+      });
+    }));
+  }
+
+  function initSavedSims() {
+    document.querySelectorAll('[data-save-sim]').forEach(btn => {
+      btn.addEventListener('click', () => saveSimulation(btn.dataset.saveSim));
+    });
+    $('nameModal').addEventListener('click', (e) => { if (e.target === $('nameModal')) $('nameModal').classList.remove('open'); });
+    renderSavedSims();
+  }
+
+  /* ------------------------------------------------------------------
      CARTEIRA
      ------------------------------------------------------------------ */
   function assetMonthlyIncome(a) {
@@ -1431,6 +1593,7 @@
     editingAssetId = null;
     renderPortfolio();
     renderCalcHistory();
+    renderSavedSims();
   }
 
   function backupBlob() {
@@ -1511,7 +1674,7 @@
     });
 
     $('eraseAllBtn').addEventListener('click', () => {
-      confirmAction('Apagar tudo', 'Isso apaga a carteira, o histórico da calculadora e as simulações. Não dá para desfazer.', 'Apagar', () => {
+      confirmAction('Apagar tudo', 'Isso apaga a carteira, o histórico da calculadora e as simulações salvas. Não dá para desfazer.', 'Apagar', () => {
         const keep = { fontSizeKey: state.settings.fontSizeKey, theme: state.settings.theme, name: state.settings.name };
         state = getDefaultState();
         Object.assign(state.settings, keep);
@@ -1586,6 +1749,7 @@
       if (e.key === 'Escape') {
         $('shareModal').classList.remove('open');
         $('confirmModal').classList.remove('open');
+        $('nameModal').classList.remove('open');
       }
     });
     window.addEventListener('afterprint', () => { $('printReport').innerHTML = ''; });
@@ -1601,6 +1765,7 @@
     initSimulation();
     initGoal();
     initCompare();
+    initSavedSims();
     initPortfolio();
     initSettings();
     initNavigation();
